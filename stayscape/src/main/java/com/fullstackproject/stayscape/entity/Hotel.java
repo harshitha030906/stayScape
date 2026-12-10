@@ -22,6 +22,8 @@ public class Hotel {
     @Column(nullable = false)
     private String city;
 
+    private String name;
+
     @Column(nullable = false)
     private boolean active;
 
@@ -44,5 +46,8 @@ public class Hotel {
 
     @Embedded
     private HotelContactInfo contactInfo;
+
+    @ManyToOne
+    private User owner;
 
 }

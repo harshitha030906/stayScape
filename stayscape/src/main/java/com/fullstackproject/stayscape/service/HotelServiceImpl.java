@@ -1,0 +1,57 @@
+package com.fullstackproject.stayscape.service;
+
+import com.fullstackproject.stayscape.dto.HotelDto;
+import com.fullstackproject.stayscape.entity.Hotel;
+import com.fullstackproject.stayscape.exception.ResourceNotFoundException;
+import com.fullstackproject.stayscape.repository.HotelRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.modelmapper.ModelMapper;
+import org.springframework.stereotype.Service;
+
+@Service
+@Slf4j
+@RequiredArgsConstructor
+public class HotelServiceImpl implements HotelService{
+
+    private final HotelRepository hotelRepository;
+    private final ModelMapper modelMapper;
+
+    @Override
+    public HotelDto createHotel(HotelDto hotelDto) {
+        log.info("Creating a new Hotel with name " + hotelDto.getName());
+        Hotel hotel = modelMapper.map(hotelDto, Hotel.class);
+        hotel.setActive(false);
+        hotelRepository.save(hotel);
+        log.info("Hotel created with id " + hotel.getId());
+        return modelMapper.map(hotel, HotelDto.class);
+    }
+
+    @Override
+    public HotelDto getHotelById(Long id) {
+        log.info("Getting Hotel with id " + id);
+        Hotel hotel = hotelRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Hotel not found with id " + id));
+        return modelMapper.map(hotel, HotelDto.class);
+    }
+
+    @Override
+    public HotelDto updateHotelById(Long id, HotelDto hotelDto) {
+        log.info("Updating Hotel with id " + id);
+        Hotel hotel = hotelRepository.findById(id)
+                .orElseThrow(()-> new ResourceNotFoundException("Hotel not found with id " + id));
+        modelMapper.map(hotelDto,hotel);
+        hotel = hotelRepository.save(hotel);
+        log.info("Hotel updated with id " + hotel.getId());
+        return modelMapper.map(hotel, HotelDto.class);
+    }
+
+    @Override
+    public void deleteHotelById(Long id) {
+        log.info("Deleting Hotel with id " + id);
+        Hotel hotel = hotelRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Cannot delete hotel with id " + id));
+        hotelRepository.delete(hotel);
+        log.info("Hotel deleted with id " + id);
+    }
+}
