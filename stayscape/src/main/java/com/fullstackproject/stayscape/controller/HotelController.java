@@ -45,7 +45,7 @@ public class HotelController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<Void> ActivateHotelByID(@PathVariable Long id, @RequestBody HotelDto hotelDto) {
+    public ResponseEntity<Void> ActivateHotelByID(@PathVariable Long id) {
         hotelService.activateHotel(id);
         return ResponseEntity.noContent().build();
     }

@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -20,6 +21,7 @@ public class RoomServiceImpl implements RoomService {
 
     private final RoomRepository roomRepository;
     private final HotelRepository hotelRepository;
+    private final InventoryService inventoryService;
     private final ModelMapper modelMapper;
 
     @Override
@@ -32,6 +34,9 @@ public class RoomServiceImpl implements RoomService {
         room = roomRepository.save(room);
 
         //create inventory as soon as room is created
+        if(hotel.isActive()){
+            inventoryService.initializeRoomsForAYear(room);
+        }
 
         return modelMapper.map(room, RoomDto.class);
     }
@@ -55,14 +60,14 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
+    @Transactional
     public void deleteRoomById(Long id) {
         log.info("Deleting room with Id" + id);
-        boolean exists = roomRepository.existsById(id);
-        if (!exists) {
-            throw new ResourceNotFoundException("Room not found with id " + id);
-        }
-        roomRepository.deleteById(id);
-
+        Room room = roomRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Room not found with id " + id));
         //delete all future inventory for this room
+        inventoryService.deleteFutureInventories(room);
+
+        roomRepository.deleteById(id);
     }
 }

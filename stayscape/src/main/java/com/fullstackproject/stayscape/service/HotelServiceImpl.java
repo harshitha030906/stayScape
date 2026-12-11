@@ -2,12 +2,14 @@ package com.fullstackproject.stayscape.service;
 
 import com.fullstackproject.stayscape.dto.HotelDto;
 import com.fullstackproject.stayscape.entity.Hotel;
+import com.fullstackproject.stayscape.entity.Room;
 import com.fullstackproject.stayscape.exception.ResourceNotFoundException;
 import com.fullstackproject.stayscape.repository.HotelRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Slf4j
@@ -15,6 +17,7 @@ import org.springframework.stereotype.Service;
 public class HotelServiceImpl implements HotelService{
 
     private final HotelRepository hotelRepository;
+    private final InventoryService inventoryService;
     private final ModelMapper modelMapper;
 
     @Override
@@ -54,13 +57,22 @@ public class HotelServiceImpl implements HotelService{
                 .orElseThrow(() -> new ResourceNotFoundException("Cannot delete hotel with id " + id));
         hotelRepository.delete(hotel);
         log.info("Hotel deleted with id " + id);
+
+        for(Room room : hotel.getRooms()){
+            inventoryService.deleteFutureInventories(room);
+        }
     }
 
     @Override
+    @Transactional
     public void activateHotel(Long id) {
         log.info("Activating Hotel with id " + id);
         Hotel hotel = hotelRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Hotel not found with id " + id));
         hotel.setActive(true);
+
+        for(Room room : hotel.getRooms()){
+            inventoryService.initializeRoomsForAYear(room);
+        }
     }
 }

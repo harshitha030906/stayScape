@@ -1,18 +1,21 @@
 package com.fullstackproject.stayscape.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
 
 @Entity
 @Getter
 @Setter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 @Table(uniqueConstraints = @UniqueConstraint
         (name = "hotel_room_date",
                 columnNames = {
@@ -43,12 +46,12 @@ public class Inventory {
     private Integer totalCount;
 
     @Column(name = "date",updatable = false)
-    private Date date;
+    private LocalDate date;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal surgeFactor;
 
-    @Column(nullable = false, precision = 5, scale = 2)
+    @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal price;
 
     @ManyToOne(fetch = FetchType.LAZY)
