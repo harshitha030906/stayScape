@@ -43,4 +43,10 @@ public class HotelController {
         hotelService.deleteHotelById(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<Void> ActivateHotelByID(@PathVariable Long id, @RequestBody HotelDto hotelDto) {
+        hotelService.activateHotel(id);
+        return ResponseEntity.noContent().build();
+    }
 }

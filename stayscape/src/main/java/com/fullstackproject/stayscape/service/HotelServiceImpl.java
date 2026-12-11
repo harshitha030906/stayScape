@@ -41,6 +41,7 @@ public class HotelServiceImpl implements HotelService{
         Hotel hotel = hotelRepository.findById(id)
                 .orElseThrow(()-> new ResourceNotFoundException("Hotel not found with id " + id));
         modelMapper.map(hotelDto,hotel);
+        hotel.setId(id);
         hotel = hotelRepository.save(hotel);
         log.info("Hotel updated with id " + hotel.getId());
         return modelMapper.map(hotel, HotelDto.class);
@@ -53,5 +54,13 @@ public class HotelServiceImpl implements HotelService{
                 .orElseThrow(() -> new ResourceNotFoundException("Cannot delete hotel with id " + id));
         hotelRepository.delete(hotel);
         log.info("Hotel deleted with id " + id);
+    }
+
+    @Override
+    public void activateHotel(Long id) {
+        log.info("Activating Hotel with id " + id);
+        Hotel hotel = hotelRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Hotel not found with id " + id));
+        hotel.setActive(true);
     }
 }
