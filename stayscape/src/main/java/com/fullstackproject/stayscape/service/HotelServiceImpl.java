@@ -5,6 +5,7 @@ import com.fullstackproject.stayscape.entity.Hotel;
 import com.fullstackproject.stayscape.entity.Room;
 import com.fullstackproject.stayscape.exception.ResourceNotFoundException;
 import com.fullstackproject.stayscape.repository.HotelRepository;
+import com.fullstackproject.stayscape.repository.RoomRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
@@ -19,6 +20,7 @@ public class HotelServiceImpl implements HotelService{
     private final HotelRepository hotelRepository;
     private final InventoryService inventoryService;
     private final ModelMapper modelMapper;
+    private final RoomRepository roomRepository;
 
     @Override
     public HotelDto createHotel(HotelDto hotelDto) {
@@ -51,16 +53,19 @@ public class HotelServiceImpl implements HotelService{
     }
 
     @Override
+    @Transactional
     public void deleteHotelById(Long id) {
         log.info("Deleting Hotel with id " + id);
         Hotel hotel = hotelRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Cannot delete hotel with id " + id));
-        hotelRepository.delete(hotel);
-        log.info("Hotel deleted with id " + id);
 
         for(Room room : hotel.getRooms()){
-            inventoryService.deleteFutureInventories(room);
+            inventoryService.deleteAllInventories(room);
+            roomRepository.deleteById(room.getId());
         }
+
+        hotelRepository.delete(hotel);
+        log.info("Hotel deleted with id " + id);
     }
 
     @Override

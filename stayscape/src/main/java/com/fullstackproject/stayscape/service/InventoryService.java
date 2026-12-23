@@ -6,5 +6,5 @@ import java.time.LocalDate;
 
 public interface InventoryService {
     void initializeRoomsForAYear(Room room);
-    void deleteFutureInventories(Room room);
+    void deleteAllInventories(Room room);
 }

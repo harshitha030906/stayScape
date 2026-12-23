@@ -50,7 +50,7 @@ public class Hotel {
     @ManyToOne
     private User owner;
 
-    @OneToMany(mappedBy = "hotel")
+    @OneToMany(mappedBy = "hotel",cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Room> rooms;
 
 }
