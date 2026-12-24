@@ -2,6 +2,7 @@ package com.fullstackproject.stayscape.service;
 
 import com.fullstackproject.stayscape.dto.BookingDto;
 import com.fullstackproject.stayscape.dto.BookingRequest;
+import com.fullstackproject.stayscape.dto.GuestDto;
 import com.fullstackproject.stayscape.entity.*;
 import com.fullstackproject.stayscape.entity.enums.BookingStatus;
 import com.fullstackproject.stayscape.exception.ResourceNotFoundException;
@@ -9,11 +10,16 @@ import com.fullstackproject.stayscape.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
@@ -21,6 +27,7 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class BookingServiceImpl implements BookingService {
+    private final GuestRepository guestRepository;
     private final ModelMapper modelMapper;
 
     private final BookingRepository bookingRepository;
@@ -60,8 +67,6 @@ public class BookingServiceImpl implements BookingService {
 
         //Create the booking
 
-        User user = userRepository.findById(1L).orElseThrow(() -> new ResourceNotFoundException("User not found"));//TODO: REMOVE DUMMY USER
-
         //TODO: calculate dynamic amount
 
         Booking booking = Booking.builder()
@@ -71,11 +76,47 @@ public class BookingServiceImpl implements BookingService {
                 .checkOutDate(bookingRequest.getCheckOutDate())
                 .bookingStatus(BookingStatus.RESERVED)
                 .roomsCount(bookingRequest.getRoomsCount())
-                .user(user)
+                .user(getCurrentUser())
                 .amount(BigDecimal.TEN)
                 .build();
 
         booking = bookingRepository.save(booking);
         return modelMapper.map(booking, BookingDto.class);
     }
+
+    @Override
+    public BookingDto addGuests(Long bookingId, List<GuestDto> guests) {
+        log.info("Adding guests for booking with id : {}", bookingId);
+
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new ResourceNotFoundException("Booking Not Found with id : " + bookingId));
+
+        if(hasBookingExpired(booking)){
+            throw new IllegalStateException("Booking has expired");
+        }
+
+        if(booking.getBookingStatus() != BookingStatus.RESERVED){
+            throw new IllegalStateException("Booking status is not RESERVED, cannot add guests");
+        }
+
+        for(GuestDto guestDto: guests){
+            Guest guest = modelMapper.map(guestDto, Guest.class);
+            guest.setUser(getCurrentUser());
+            guest = guestRepository.save(guest);
+            booking.getGuests().add(guest);
+        }
+
+        booking.setBookingStatus(BookingStatus.GUESTS_ADDED);
+        bookingRepository.save(booking);
+        return modelMapper.map(booking, BookingDto.class);
+    }
+
+    public boolean hasBookingExpired(Booking booking){
+        return booking.getCreatedAt().plusMinutes(10).isBefore(LocalDateTime.now());
+    }
+
+    public User getCurrentUser(){
+        return userRepository.findById(1L).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+    }
+
 }
