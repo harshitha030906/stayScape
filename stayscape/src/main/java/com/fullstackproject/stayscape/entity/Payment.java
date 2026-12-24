@@ -22,7 +22,7 @@ public class Payment {
     private String transactionId;
 
     @Column(nullable = false, precision = 19, scale = 2)
-    private BigDecimal price;
+    private BigDecimal amount;
 
     @Enumerated(EnumType.STRING)
     private PaymentStatus status;
@@ -34,4 +34,6 @@ public class Payment {
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 
+    @OneToOne(fetch = FetchType.LAZY)
+    private Booking booking;
 }

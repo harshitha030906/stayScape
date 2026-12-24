@@ -1,7 +1,11 @@
 package com.fullstackproject.stayscape.entity.enums;
 
 public enum BookingStatus {
-    CONFIRMED,
+
     RESERVED,
-    PENDING
+    GUESTS_ADDED,
+    PAYMENTS_PENDING,
+    CONFIRMED,
+    CANCELLED,
+    EXPIRED
 }

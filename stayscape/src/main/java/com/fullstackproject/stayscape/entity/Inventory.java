@@ -41,10 +41,13 @@ public class Inventory {
 
     private String city;
 
-    @Column(columnDefinition = "integer default 0")
+    @Column(nullable = false, columnDefinition = "integer default 0")
     private Integer bookedCount;
 
-    @Column(columnDefinition = "integer default 0")
+    @Column(nullable = false, columnDefinition = "integer default 0")
+    private Integer reservedCount;
+
+    @Column(nullable = false, columnDefinition = "integer default 0")
     private Integer totalCount;
 
     @Column(name = "date",updatable = false)

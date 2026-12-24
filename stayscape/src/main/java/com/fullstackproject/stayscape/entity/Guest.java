@@ -20,6 +20,8 @@ public class Guest {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    private Integer age;
+
     @Column(nullable = false)
     private String name;
 

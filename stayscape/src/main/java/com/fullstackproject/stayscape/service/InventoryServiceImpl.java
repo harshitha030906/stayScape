@@ -29,6 +29,7 @@ public class InventoryServiceImpl implements InventoryService {
 
     @Override
     public void initializeRoomsForAYear(Room room) {
+        log.info("Initializing Rooms for an Year");
         LocalDate today = LocalDate.now();
         LocalDate endDate = today.plusYears(1);
         String city = room.getHotel().getCity();
@@ -37,6 +38,7 @@ public class InventoryServiceImpl implements InventoryService {
             Inventory inventory = Inventory.builder().room(room)
                     .closed(false)
                     .bookedCount(0)
+                    .reservedCount(0)
                     .totalCount(room.getTotalCount())
                     .date(today)
                     .surgeFactor(BigDecimal.ONE)
@@ -50,11 +52,13 @@ public class InventoryServiceImpl implements InventoryService {
 
     @Override
     public void deleteAllInventories(Room room) {
+        log.info("Deleting All Inventories of the room with roomId {}", room.getId());
         inventoryRepository.deleteByRoom(room);
     }
 
     @Override
     public Page<HotelDto> searchHotels(HotelSearchRequest hotelSearchRequest) {
+        log.info("searching hotels in city {}, from {} to {}", hotelSearchRequest.getCity() ,hotelSearchRequest.getStartDate(),hotelSearchRequest.getEndDate());
         Pageable pageable = PageRequest.of(hotelSearchRequest.getPage(), hotelSearchRequest.getSize());
 
         long dateCount = ChronoUnit.DAYS.between(hotelSearchRequest.getStartDate(), hotelSearchRequest.getEndDate()) + 1;
