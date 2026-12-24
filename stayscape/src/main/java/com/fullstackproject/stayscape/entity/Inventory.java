@@ -39,6 +39,8 @@ public class Inventory {
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 
+    private String city;
+
     @Column(columnDefinition = "integer default 0")
     private Integer bookedCount;
 
