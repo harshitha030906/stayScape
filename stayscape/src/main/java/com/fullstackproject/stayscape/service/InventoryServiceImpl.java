@@ -1,10 +1,10 @@
 package com.fullstackproject.stayscape.service;
 
-import com.fullstackproject.stayscape.dto.HotelDto;
+import com.fullstackproject.stayscape.dto.HotelPriceDto;
 import com.fullstackproject.stayscape.dto.HotelSearchRequest;
-import com.fullstackproject.stayscape.entity.Hotel;
 import com.fullstackproject.stayscape.entity.Inventory;
 import com.fullstackproject.stayscape.entity.Room;
+import com.fullstackproject.stayscape.repository.HotelMinPriceRepository;
 import com.fullstackproject.stayscape.repository.InventoryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,7 +13,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -25,6 +24,7 @@ import java.time.temporal.ChronoUnit;
 public class InventoryServiceImpl implements InventoryService {
 
     private final InventoryRepository inventoryRepository;
+    private final HotelMinPriceRepository hotelMinPriceRepository;
     private final ModelMapper modelMapper;
 
     @Override
@@ -57,21 +57,19 @@ public class InventoryServiceImpl implements InventoryService {
     }
 
     @Override
-    public Page<HotelDto> searchHotels(HotelSearchRequest hotelSearchRequest) {
+    public Page<HotelPriceDto> searchHotels(HotelSearchRequest hotelSearchRequest) {
         log.info("searching hotels in city {}, from {} to {}", hotelSearchRequest.getCity() ,hotelSearchRequest.getStartDate(),hotelSearchRequest.getEndDate());
         Pageable pageable = PageRequest.of(hotelSearchRequest.getPage(), hotelSearchRequest.getSize());
 
         long dateCount = ChronoUnit.DAYS.between(hotelSearchRequest.getStartDate(), hotelSearchRequest.getEndDate()) + 1;
 
-        Page<Hotel> hotelPage = inventoryRepository.findHotelsWithAvailableInventory(
+        Page<HotelPriceDto> hotelPage = hotelMinPriceRepository.findHotelsWithAvailableInventory(
                 hotelSearchRequest.getCity(),
                 hotelSearchRequest.getStartDate(),
                 hotelSearchRequest.getEndDate(),
-                hotelSearchRequest.getRoomCount(),
-                dateCount,
                 pageable
                 );
 
-        return hotelPage.map(hotel -> modelMapper.map(hotel, HotelDto.class));
+        return hotelPage;
     }
 }
